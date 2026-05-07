@@ -1,79 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>rAF FPS Counter</title>
-    <style>
-        body {
-            background-color: #121212;
-            color: #00ff00;
-            font-family: 'Courier New', Courier, monospace;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>High-Perf FPS Tracker</title>
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+      font-family: sans-serif;
+      margin: 0;
+      overflow: hidden; /* Prevents scroll interference */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
 
-        #fps-card {
-            border: 2px solid #00ff00;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-        }
+    #ui {
+      position: absolute;
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+    }
 
-        .visualizer {
-            width: 50px;
-            height: 50px;
-            background-color: #00ff00;
-            margin-top: 20px;
-            border-radius: 4px;
-        }
-    </style>
+    .fps-text {
+      font-size: 5rem;
+      font-weight: 900;
+      margin: 0;
+      /* Force GPU layer for the text itself */
+      will-change: contents;
+    }
+
+    /* This background element forces the browser to keep the GPU active */
+    #stress-test {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(45deg, #ff00ff, #00ffff);
+      filter: blur(10px);
+      border-radius: 50%;
+      /* The "Magic" Properties for High Refresh Rate */
+      will-change: transform;
+      transform: translateZ(0);
+    }
+  </style>
 </head>
 <body>
 
-<div id="fps-card">
-    <div style="font-size: 1.2rem; margin-bottom: 10px;">Performance Monitor</div>
-    <div style="font-size: 3rem; font-weight: bold;">
-        <span id="fps-value">0</span> <span style="font-size: 1rem;">FPS</span>
-    </div>
+<div id="ui">
+  <h1 class="fps-text" id="fps">--</h1>
+  <p>MAX REFRESH RATE TEST</p>
 </div>
 
-<div class="visualizer" id="box"></div>
+<div id="stress-test"></div>
 
 <script>
-    const fpsDisplay = document.getElementById('fps-value');
-    const box = document.getElementById('box');
+  const fpsDisplay = document.getElementById('fps');
+  const stressElement = document.getElementById('stress-test');
 
-    let lastTime = performance.now();
-    let rotation = 0;
+  let frames = 0;
+  let lastTime = performance.now();
+  let angle = 0;
 
-    function update(currentTime) {
-        // 1. Calculate the time difference (delta) in milliseconds
-        const deltaTime = currentTime - lastTime;
-        lastTime = currentTime;
+  function loop(currentTime) {
+    frames++;
 
-        // 2. Calculate FPS
-        // Formula: 1000ms / time elapsed between frames
-        const fps = 1000 / deltaTime;
+    // Update FPS every 500ms for readability
+    if (currentTime >= lastTime + 500) {
+      const fps = Math.round((frames * 1000) / (currentTime - lastTime));
+      fpsDisplay.innerText = fps;
 
-        // 3. Update the UI
-        // We use Math.round to avoid messy decimals
-        fpsDisplay.innerText = Math.round(fps);
+      // Visual feedback: Change color if we hit > 90 FPS
+      fpsDisplay.style.color = fps > 80 ? "#00ff00" : "#ff3333";
 
-        // 4. Just for fun: Move the box to prove the loop is running
-        rotation += 2;
-        box.style.transform = `rotate(${rotation}deg)`;
-
-        // 5. Request the next frame (the recurrent callback)
-        requestAnimationFrame(update);
+      frames = 0;
+      lastTime = currentTime;
     }
 
-    // Start the loop
-    requestAnimationFrame(update);
+    // Continuous animation "tricks" the browser into high-performance mode
+    angle += 0.15;
+    const x = Math.cos(angle) * 150;
+    const y = Math.sin(angle) * 150;
+    stressElement.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle * 10}deg)`;
+
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
 </script>
 </body>
 </html>
