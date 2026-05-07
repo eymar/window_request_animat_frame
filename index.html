@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rAF FPS Counter</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        #fps-card {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .visualizer {
+            width: 50px;
+            height: 50px;
+            background-color: #00ff00;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="fps-card">
+    <div style="font-size: 1.2rem; margin-bottom: 10px;">Performance Monitor</div>
+    <div style="font-size: 3rem; font-weight: bold;">
+        <span id="fps-value">0</span> <span style="font-size: 1rem;">FPS</span>
+    </div>
+</div>
+
+<div class="visualizer" id="box"></div>
+
+<script>
+    const fpsDisplay = document.getElementById('fps-value');
+    const box = document.getElementById('box');
+
+    let lastTime = performance.now();
+    let rotation = 0;
+
+    function update(currentTime) {
+        // 1. Calculate the time difference (delta) in milliseconds
+        const deltaTime = currentTime - lastTime;
+        lastTime = currentTime;
+
+        // 2. Calculate FPS
+        // Formula: 1000ms / time elapsed between frames
+        const fps = 1000 / deltaTime;
+
+        // 3. Update the UI
+        // We use Math.round to avoid messy decimals
+        fpsDisplay.innerText = Math.round(fps);
+
+        // 4. Just for fun: Move the box to prove the loop is running
+        rotation += 2;
+        box.style.transform = `rotate(${rotation}deg)`;
+
+        // 5. Request the next frame (the recurrent callback)
+        requestAnimationFrame(update);
+    }
+
+    // Start the loop
+    requestAnimationFrame(update);
+</script>
+</body>
+</html>
